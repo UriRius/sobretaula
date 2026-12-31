@@ -6,6 +6,7 @@ import { publicName } from '@/lib/people'
 import { getGroup } from '@/lib/queries'
 import { statsFromAggregate, weightedScore, type CategoryScores, type CategoryStats, type Vote } from '@/lib/scoring'
 import { createClient } from '@/lib/supabase/server'
+import { buildWishlist, type PendingWish, type VisitedWish } from '@/lib/wishlist'
 import type { Database } from '@/types/database'
 
 // Consultes de visites (sales, rànquing, detall). Totes amb la sessió de
@@ -25,6 +26,8 @@ export type VisitSummary = {
   revealStep: number
   hostId: string
   pricePerPerson: number | null
+  /** Quan es va obrir la sala (per saber si compleix una fila de «Per provar»). */
+  createdAt: string
   restaurant: Restaurant
 }
 
@@ -34,7 +37,7 @@ export type ScoredVisit = VisitSummary & {
 }
 
 const VISIT_COLUMNS =
-  'id, group_id, visit_date, status, room_code, reveal_step, host_id, price_per_person, restaurants(id, name, city, address, cuisine_origin)'
+  'id, group_id, visit_date, status, room_code, reveal_step, host_id, price_per_person, created_at, restaurants(id, name, city, address, cuisine_origin)'
 
 type VisitRow = {
   id: string
@@ -45,6 +48,7 @@ type VisitRow = {
   reveal_step: number
   host_id: string
   price_per_person: number | null
+  created_at: string
   restaurants: { id: string; name: string; city: string | null; address: string | null; cuisine_origin: string } | null
 }
 
@@ -61,6 +65,7 @@ function toSummary(row: VisitRow): VisitSummary[] {
       revealStep: row.reveal_step,
       hostId: row.host_id,
       pricePerPerson: row.price_per_person === null ? null : Number(row.price_per_person),
+      createdAt: row.created_at,
       restaurant: { id: r.id, name: r.name, city: r.city, address: r.address, cuisineOrigin: r.cuisine_origin },
     },
   ]
@@ -163,6 +168,61 @@ export async function getKnownRestaurants(): Promise<Restaurant[]> {
   if (error) throw new Error(error.message)
   return (data ?? []).map((r) => ({ id: r.id, name: r.name, city: r.city, address: r.address, cuisineOrigin: r.cuisine_origin }))
 }
+
+// ---------------------------------------------------------------------------
+// Per provar (la llista del grup). Visitat es calcula a src/lib/wishlist.ts.
+// ---------------------------------------------------------------------------
+
+export type WishlistView = {
+  pending: (PendingWish & { restaurant: Restaurant })[]
+  visited: (VisitedWish & { restaurant: Restaurant; total: number | null })[]
+  /** Els membres: només ells hi poden tenir files (FK a group_members). */
+  people: RoomPerson[]
+}
+
+export const getWishlist = cache(async (groupId: string): Promise<WishlistView> => {
+  const supabase = await createClient()
+  const [wishResult, visits, scored, people] = await Promise.all([
+    supabase
+      .from('wishlist')
+      .select('restaurant_id, user_id, note, created_at, restaurants(id, name, city, address, cuisine_origin)')
+      .eq('group_id', groupId),
+    getGroupVisits(groupId),
+    getScoredVisits([groupId]),
+    getPeople(groupId),
+  ])
+  if (wishResult.error) throw new Error(wishResult.error.message)
+
+  const restaurants = new Map<string, Restaurant>()
+  for (const row of wishResult.data ?? []) {
+    const r = row.restaurants
+    if (r) restaurants.set(r.id, { id: r.id, name: r.name, city: r.city, address: r.address, cuisineOrigin: r.cuisine_origin })
+  }
+  const { pending, visited } = buildWishlist(
+    (wishResult.data ?? []).map((w) => ({ restaurantId: w.restaurant_id, userId: w.user_id, note: w.note, createdAt: w.created_at })),
+    visits.map((v) => ({
+      id: v.id,
+      restaurantId: v.restaurant.id,
+      status: v.status,
+      createdAt: v.createdAt,
+      visitDate: v.visitDate,
+      roomCode: v.roomCode,
+    })),
+  )
+  const totals = new Map(scored.map((v) => [v.id, v.total]))
+
+  return {
+    pending: pending.flatMap((item) => {
+      const restaurant = restaurants.get(item.restaurantId)
+      return restaurant ? [{ ...item, restaurant }] : []
+    }),
+    visited: visited.flatMap((item) => {
+      const restaurant = restaurants.get(item.restaurantId)
+      return restaurant ? [{ ...item, restaurant, total: totals.get(item.visit.id) ?? null }] : []
+    }),
+    people,
+  }
+})
 
 // ---------------------------------------------------------------------------
 // Persones (membres i exmembres que hi van votar)

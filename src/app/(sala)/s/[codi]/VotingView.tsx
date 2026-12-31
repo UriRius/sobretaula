@@ -217,7 +217,7 @@ function CommentBox({
     <label className="flex flex-col gap-2">
       <span className="flex items-baseline justify-between gap-3">
         <span className="font-display text-xl font-semibold text-heading">{ca.room.commentLabel}</span>
-        <span className="text-sm text-subtle">{ca.newRoom.optional}</span>
+        <span className="text-sm text-subtle">{ca.common.optional}</span>
       </span>
       <textarea
         value={text}

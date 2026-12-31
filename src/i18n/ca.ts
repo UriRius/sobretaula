@@ -18,6 +18,7 @@ export const ca = {
     loading: 'Carregant…',
     retry: 'Torna-ho a provar',
     you: 'tu',
+    optional: 'opcional',
   },
   auth: {
     title: 'Entra a Sobretaula',
@@ -58,6 +59,7 @@ export const ca = {
   nav: {
     home: 'Inici',
     ranking: 'Rànquing',
+    wishlist: 'Per provar',
     group: 'Grup',
     profile: 'Perfil',
     switchGroup: 'Canvia de grup',
@@ -116,17 +118,15 @@ export const ca = {
     join: 'Entra',
     inProgress: 'en curs',
   },
-  newRoom: {
-    title: 'Nova sala',
-    subtitle: 'On sou? Després, cadascú vota des del seu mòbil.',
+  // Triar o escriure un restaurant (Nova sala i Per provar).
+  restaurantForm: {
     restaurantLabel: 'Restaurant',
     restaurantPlaceholder: 'Nom del restaurant',
-    suggestions: 'Ja hi heu anat',
-    newRestaurant: (name: string) => `«${name}» és nou: digue'ns d'on és la cuina.`,
+    suggestions: 'Ja els coneixeu',
+    fromWishlist: 'De la llista «Per provar»',
     change: 'Canvia',
     cityLabel: 'Població',
     addressLabel: 'Adreça',
-    optional: 'opcional',
     cuisineLabel: 'Origen de la cuina',
     cuisinePlaceholder: 'Tria l\'origen…',
     cuisineGroups: {
@@ -135,11 +135,42 @@ export const ca = {
       mon: 'Món',
       sense: 'Sense país',
     },
+  },
+  newRoom: {
+    title: 'Nova sala',
+    subtitle: 'On sou? Després, cadascú vota des del seu mòbil.',
     dateLabel: 'Data',
     priceLabel: 'Preu per cap',
     pricePlaceholder: 'p. ex. 28,50',
     create: 'Obre la sala',
     creating: 'Obrint…',
+  },
+  wishlist: {
+    title: 'Per provar',
+    subtitle: 'On voleu anar. Quan hi aneu, es marca sol.',
+    add: 'Afegeix un restaurant',
+    emptyTitle: 'Encara no teniu cap restaurant per provar',
+    emptyText: 'Quan algú us en recomani un, apunteu-lo aquí.',
+    recommendedBy: (names: string) => `Recomanat per ${names}`,
+    meToo: 'Jo també',
+    meTooPending: 'Apuntant…',
+    goThere: 'Hi anem',
+    map: (name: string) => `Obre ${name} al mapa`,
+    openRoom: 'Ara hi sou',
+    enterRoom: 'Entra a la sala',
+    visitedTitle: 'Ja hi hem anat',
+    longPressHint: 'Mantén premut un restaurant per a més opcions.',
+    withdraw: 'Ja no hi vull anar',
+    remove: 'Treu-lo de la llista',
+    removeAllHint: 'Se\'n van les recomanacions de tothom.',
+    again: 'Hi vull tornar',
+    working: 'Un moment…',
+    newTitle: 'Afegeix un restaurant',
+    newSubtitle: 'On us han dit que s\'hi menja bé? Quan hi aneu, es marcarà sol.',
+    noteLabel: 'Per què?',
+    notePlaceholder: 'El millor ramen de Gràcia…',
+    create: 'Afegeix a la llista',
+    creating: 'Afegint…',
   },
   room: {
     title: (restaurant: string) => `Sala · ${restaurant}`,
@@ -273,7 +304,7 @@ export const ca = {
   account: {
     deleteTitle: 'Esborrar el compte',
     deleteText:
-      'Esborrem les teves dades d\'accés (el correu inclòs) i els teus comentaris, i surts de tots els grups. Els teus vots es queden a l\'historial dels grups, sense el teu nom. No es pot desfer.',
+      'Esborrem les teves dades d\'accés (el correu inclòs), els teus comentaris i les teves recomanacions de «Per provar», i surts de tots els grups. Els teus vots es queden a l\'historial dels grups, sense el teu nom. No es pot desfer.',
     confirmWord: 'esborrar',
     confirmLabel: 'Escriu «esborrar» per confirmar',
     confirmMismatch: 'Escriu «esborrar» per confirmar.',
@@ -326,6 +357,8 @@ export const ca = {
     cuisine_required: 'Tria l\'origen de la cuina.',
     name_required: 'Posa-hi un nom.',
     name_too_long: 'El nom és massa llarg.',
+    note_too_long: 'El text és massa llarg: com a màxim, 140 caràcters.',
+    cannot_remove_wish: 'Només pots treure les teves recomanacions (o totes, si ets admin del grup).',
   },
 } as const
 

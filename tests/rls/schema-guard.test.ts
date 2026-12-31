@@ -50,6 +50,8 @@ const AUTHENTICATED_GRANTS = [
   'visits:DELETE',
   'visits:SELECT',
   'votes:SELECT',
+  'wishlist:DELETE',
+  'wishlist:SELECT',
 ]
 
 let relations: Relation[]

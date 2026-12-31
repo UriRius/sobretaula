@@ -36,7 +36,7 @@ export function GroupSwitcher({
   const tint = active ? GROUP_COLORS[active.color].cssVar : 'var(--line)'
 
   // Canviar de grup et deixa a la mateixa secció de l'altre grup.
-  const section = pathname.match(/^\/g\/[^/]+\/(ranquing|grup)/)?.[1]
+  const section = pathname.match(/^\/g\/[^/]+\/(ranquing|per-provar|grup)/)?.[1]
   const hrefFor = (id: string) => (section ? `/g/${id}/${section}` : `/g/${id}`)
 
   return (

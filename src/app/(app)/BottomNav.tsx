@@ -1,16 +1,17 @@
 'use client'
 
-import { Home, Trophy, UserRound, UsersRound, type LucideIcon } from 'lucide-react'
+import { Bookmark, Home, Trophy, UserRound, UsersRound, type LucideIcon } from 'lucide-react'
 import Link from 'next/link'
 import { useParams, usePathname } from 'next/navigation'
 import { ca } from '@/i18n/ca'
 
 type Tab = { key: string; label: string; icon: LucideIcon; href: (groupId: string | null) => string; match: RegExp }
 
-// 4 destinacions, on arriba el polze.
+// 5 destinacions, on arriba el polze (a 375 px, 75 px cadascuna).
 const TABS: Tab[] = [
   { key: 'home', label: ca.nav.home, icon: Home, href: (g) => (g ? `/g/${g}` : '/'), match: /^\/g\/[^/]+(\/sala\/.*)?\/?$|^\/$/ },
   { key: 'ranking', label: ca.nav.ranking, icon: Trophy, href: (g) => (g ? `/g/${g}/ranquing` : '/'), match: /^\/g\/[^/]+\/(ranquing|visites)|^\/jo\/ranquing/ },
+  { key: 'wishlist', label: ca.nav.wishlist, icon: Bookmark, href: (g) => (g ? `/g/${g}/per-provar` : '/'), match: /^\/g\/[^/]+\/per-provar/ },
   { key: 'group', label: ca.nav.group, icon: UsersRound, href: (g) => (g ? `/g/${g}/grup` : '/'), match: /^\/g\/[^/]+\/grup|^\/grups\// },
   { key: 'profile', label: ca.nav.profile, icon: UserRound, href: () => '/jo', match: /^\/jo(?!\/ranquing)|^\/perfil\// },
 ]
@@ -25,7 +26,7 @@ export function BottomNav({ fallbackGroupId }: { fallbackGroupId: string | null 
 
   return (
     <nav aria-label="Navegació principal" className={navClass}>
-      <ul className="mx-auto grid h-16 max-w-lg grid-cols-4">
+      <ul className="mx-auto grid h-16 max-w-lg grid-cols-5">
         {TABS.map(({ key, label, icon: Icon, href, match }) => {
           const active = match.test(pathname)
           return (
@@ -52,7 +53,7 @@ export function BottomNav({ fallbackGroupId }: { fallbackGroupId: string | null 
 export function BottomNavSkeleton() {
   return (
     <nav aria-hidden className={navClass}>
-      <ul className="mx-auto grid h-16 max-w-lg grid-cols-4">
+      <ul className="mx-auto grid h-16 max-w-lg grid-cols-5">
         {TABS.map(({ key, label, icon: Icon }) => (
           <li key={key} className="flex flex-col items-center justify-center gap-0.5 text-xs font-medium text-subtle">
             <Icon size={24} strokeWidth={2} aria-hidden />

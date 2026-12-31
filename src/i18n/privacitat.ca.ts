@@ -22,7 +22,7 @@ export const privacyPolicy: { title: string; intro: string; sections: PrivacySec
       paragraphs: ['Només les necessàries perquè l\'app funcioni:'],
       items: [
         'Del teu compte de Google, en entrar: el nom, el correu electrònic i la foto de perfil. El correu no el veu cap altre usuari.',
-        'El que tu hi poses: el nom i l\'avatar que tries, els grups on ets, els restaurants i les visites, els teus vots, els teus comentaris i les notes del grup.',
+        'El que tu hi poses: el nom i l\'avatar que tries, els grups on ets, els restaurants i les visites, els teus vots, els teus comentaris, les notes del grup i els restaurants que recomanes a la llista «Per provar» (amb el perquè, si l\'escrius).',
         'Registres tècnics (com l\'adreça IP) que els nostres proveïdors guarden uns dies per seguretat i per fer funcionar el servei.',
       ],
     },
@@ -40,7 +40,8 @@ export const privacyPolicy: { title: string; intro: string; sections: PrivacySec
         'Les teves valoracions, comentaris i visites només les veuen els membres del grup on les has fet. Els d\'un altre grup no en veuen res, encara que comparteixin alguna persona amb tu.',
         'Mentre es vota, ningú (ni tan sols l\'amfitrió) pot veure el teu vot fins que es revela.',
         'Els altres usuaris només veuen el teu nom i el teu avatar si compartiu grup o heu votat junts.',
-        'Cada grup només veu els restaurants on ha anat.',
+        'Cada grup només veu els restaurants on ha anat o que té a la seva llista «Per provar». Qui hi vol anar, i per què, només ho veuen els membres d\'aquell grup.',
+        'Si toques el botó del mapa d\'un restaurant, s\'obre Google Maps amb el nom i l\'adreça del restaurant, i res més. A partir d\'aquí, s\'aplica la política de privacitat de Google.',
       ],
     },
     {
@@ -55,9 +56,9 @@ export const privacyPolicy: { title: string; intro: string; sections: PrivacySec
     {
       title: 'Quant de temps',
       paragraphs: [
-        'Mentre tinguis el compte. Si surts d\'un grup, els teus vots es queden a l\'historial d\'aquell grup perquè el rànquing no canviï.',
-        'L\'amfitrió d\'una visita o un admin del grup la poden esborrar (per exemple, una de prova): llavors s\'esborren al moment tots els vots i comentaris d\'aquella visita, i el restaurant, si cap grup més no hi ha anat.',
-        'Si esborres el compte (Perfil → Ajustos → Esborrar el compte), esborrem al moment les teves dades d\'accés (el correu inclòs) i els teus comentaris, i surts de tots els grups. El teu perfil passa a ser anònim («Antic membre») i els vots de les sales ja revelades es conserven sense el teu nom, perquè l\'historial dels grups no canviï. Els vots d\'una sala que encara no s\'havia revelat s\'esborren. Si eres l\'última persona d\'un grup, el grup s\'esborra sencer.',
+        'Mentre tinguis el compte. Si surts d\'un grup, els teus vots es queden a l\'historial d\'aquell grup perquè el rànquing no canviï; les teves recomanacions de la llista «Per provar» d\'aquell grup, amb el text que hi hagis escrit, s\'esborren al moment.',
+        'L\'amfitrió d\'una visita o un admin del grup la poden esborrar (per exemple, una de prova): llavors s\'esborren al moment tots els vots i comentaris d\'aquella visita, i el restaurant, si cap grup no hi ha anat ni el té a la llista «Per provar».',
+        'Si esborres el compte (Perfil → Ajustos → Esborrar el compte), esborrem al moment les teves dades d\'accés (el correu inclòs) i els teus comentaris, i surts de tots els grups (les teves recomanacions de «Per provar» també s\'esborren). El teu perfil passa a ser anònim («Antic membre») i els vots de les sales ja revelades es conserven sense el teu nom, perquè l\'historial dels grups no canviï. Els vots d\'una sala que encara no s\'havia revelat s\'esborren. Si eres l\'última persona d\'un grup, el grup s\'esborra sencer.',
       ],
     },
     {

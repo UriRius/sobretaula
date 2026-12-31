@@ -77,6 +77,7 @@ src/lib/scoring/            lògica pura: visita, rànquing, exigència, perfil 
 src/lib/supabase/           clients servidor/navegador; admin.ts = clau secreta (només auth i cron)
 src/lib/visits.ts           consultes de sales, visites i notes (servidor, amb la sessió)
 src/lib/profile.ts          perfils: només els grups que compartim
+src/lib/wishlist.ts         «Per provar»: pendent / visitat (lògica pura, amb tests)
 src/lib/                    format.ts, dates.ts (hora de Barcelona), parse.ts, auth.ts, errors.ts…
 src/i18n/ca.ts              tots els textos
 src/types/database.ts       GENERAT (npm run db:types). No s'edita a mà
@@ -105,18 +106,26 @@ només hi miren on el document ho demana (l'amfitrió fa avançar la sala).
 | `group_members` | pertinença i rol | membres | admins (mai la pròpia fila); entrar: `accept_invite`; sortir: `leave_group` |
 | `group_invites` | codi de 10, caducitat, usos | admins | crear: `create_invite`; revocar: DELETE (admins) |
 | `private.allowed_emails` | emails que poden crear grups sense invitació | ningú (no exposada) | SQL manual (README) |
-| `restaurants` | catàleg únic per (nom, població) normalitzats | **només els restaurants on han anat els meus grups** | crear: dins `create_visit`; corregir: qui hi ha anat; esborrar: el trigger, quan ja no en queda cap visita |
+| `restaurants` | catàleg únic per (nom, població) normalitzats | **només els restaurants on han anat els meus grups o que tenen a la seva llista «Per provar»** | crear: dins `create_visit` / `add_to_wishlist` (`private.resolve_restaurant`, deduplica); corregir: qui hi ha anat o el té a la llista; esborrar: els triggers, quan ja no en queda cap visita ni fila de llista |
 | `group_restaurant_notes` | notes lliures d'un grup sobre un restaurant | membres | membres; se'n van amb l'última visita del grup al restaurant (trigger) |
 | `visits` | sala/visita: data, preu, amfitrió, codi de 5, estat, pas | membres | `create_visit`, `advance_visit`; data i preu: amfitrió o admin; esborrar (DELETE): amfitrió o admin, en `voting` (cancel·lar) o `closed` (rànquing), mai en `revealing` |
 | `visit_participants` | qui hi és i quantes categories ha votat (`votes_cast`, per trigger) | membres | `join_visit` |
 | `votes` | 1–10 per categoria | **els meus; els dels altres només si la categoria ja s'ha revelat** | `cast_vote` (només en `voting`) |
 | `comments` | un per participant | **el meu; els dels altres quan la sala és tancada** | `set_comment` (només en `voting`) |
+| `wishlist` | «Per provar»: una fila per persona que vol anar a un restaurant amb el grup (+ «per què», opcional, ≤ 140) | membres | `add_to_wishlist` (afegir, «jo també», «hi vull tornar»: renova `created_at`); treure (DELETE): la meva fila, o totes si soc admin. FK a `group_members` amb cascada: qui surt del grup s'emporta les seves files |
 | vista `visit_category_stats` | mitjana, desviació, mín, màx per visita tancada i categoria | (RLS de qui consulta) | — |
 
 Estats de la sala: `voting → revealing (reveal_step 0–3) → closed`. No hi ha
 `waiting`: a taula, un «Començar» és un toc que no aporta res. L'últim
 «Següent» tanca la sala (`closed` = pantalla de la nota final), perquè cap sala
 no quedi penjada a mitja revelació.
+
+«Per provar» — **«visitat» no es guarda**: una fila està complerta si el grup
+té una visita tancada al restaurant creada després de la fila
+(`src/lib/wishlist.ts`). Esborrar la visita la torna a deixar pendent; una sala
+oberta posterior = «Ara hi sou». Perquè es marqui sol, la sala ha d'apuntar al
+mateix restaurant: «Hi anem» obre `/sala/nova?restaurant=<id>` i «Nova sala»
+ensenya els pendents a un toc (i la BD deduplica per nom i població).
 
 Errors de les RPC: `raise exception '<codi>'` (p. ex. `not_allowed`,
 `invite_expired`, `voting_closed`). La UI els tradueix a `src/i18n/ca.ts`
@@ -151,7 +160,8 @@ Errors de les RPC: `raise exception '<codi>'` (p. ex. `not_allowed`,
   la pàgina al servidor: una precàrrega d'un enllaç no t'ha de fer entrar.
 - Tests: `tests/rls/isolation.test.ts` (Amics ↔ Parella, també el perfil),
   `vote-secrecy.test.ts`, `schema-guard.test.ts`, `delete-account.test.ts`,
-  `delete-visit.test.ts`; `tests/e2e/room.spec.ts` (vot secret també a la
+  `delete-visit.test.ts`, `wishlist.test.ts` (llista i catàleg per grup, qui
+  pot treure, sortir del grup, neteja del catàleg); `tests/e2e/room.spec.ts` (vot secret també a la
   xarxa, «Següent» < 1 s), `profile.spec.ts` (al perfil d'un amic no surt res
   de Parella) i `ranking.spec.ts` (mantenir premut amb tocs de debò). Sempre
   en verd; CI a cada PR.
@@ -233,12 +243,15 @@ Errors de les RPC: `raise exception '<codi>'` (p. ex. `not_allowed`,
 - Mantenir premut (`useLongPress`): temporitzador de 500 ms per a iOS +
   `contextmenu` per a Android i el clic dret; `select-none
   [-webkit-touch-callout:none]` treu la selecció i la vista prèvia de
-  l'enllaç. Els fulls inferiors són `<dialog>` modals (`DeleteVisitSheet`): el
+  l'enllaç. Els fulls inferiors són `<dialog>` modals (`BottomSheet`; el
+  contingut es tanca amb `useCloseSheet()`, no amb una funció passada al
+  render: el lint del React Compiler no deixa llegir refs durant el render): el
   vel (`bg-scrim`) només tanca si el toc hi ha començat, perquè el dit que
   l'ha obert encara és a la pantalla.
 - `<Card flush>` per a llistes de vora a vora: `className="p-0"` no guanya a
   `p-4` (ordre del CSS de Tailwind, no de les classes).
-- Navegació inferior de 4: Inici · Rànquing · Grup · Perfil. La sala va a
+- Navegació inferior de 5: Inici · Rànquing · Per provar · Grup · Perfil (a
+  375 px, 75 px per pestanya). La sala va a
   pantalla completa, sense navegació. Objectius tàctils ≥ 44 px.
 - Tema: sistema per defecte; preferència al dispositiu (`localStorage`, script
   en línia al `<head>` perquè no parpellegi).
@@ -256,9 +269,11 @@ Errors de les RPC: `raise exception '<codi>'` (p. ex. `not_allowed`,
 | `/` | Redirigeix al grup actiu |
 | `/grups/nou` | Crear un grup |
 | `/g/[groupId]` | Inici del grup: sales obertes, «Nova sala», darreres visites amb nota, entrar amb codi |
-| `/g/[groupId]/sala/nova` | Crear una sala (autocompletat dels restaurants dels meus grups) |
+| `/g/[groupId]/sala/nova` | Crear una sala (autocompletat dels restaurants dels meus grups; els pendents de «Per provar» a un toc; `?restaurant=<id>` ja triat) |
 | `/s/[codi]` | **La sala**, a pantalla completa: votació → revelació → nota final |
 | `/g/[groupId]/ranquing?vista=mensual&mes=2026-11` | Rànquing Mensual · Anual (`any`) · Històric. L'estat va a l'adreça (`replace`) |
+| `/g/[groupId]/per-provar` | «Per provar»: pendents (qui hi vol anar, per què, mapa, «Jo també», «Hi anem») i «Ja hi hem anat»; mantenir premut = opcions |
+| `/g/[groupId]/per-provar/nou` | Afegir un restaurant a la llista (triat o nou, i per què) |
 | `/g/[groupId]/visites/[visitId]` | Detall: nota, posicions, vots de cadascú, comentaris, notes del grup, altres visites |
 | `/g/[groupId]/grup` | Membres (enllacen al perfil), exigència, invitacions, ajustos del grup |
 | `/jo` · `/perfil/[userId]?grup=…` | Perfil (propi o d'algú altre): estadístiques dels grups compartits |
@@ -281,7 +296,8 @@ npm run dev
 - Usuaris de prova (seed): oriol, piti, mario, joel, laia `@sobretaula.test`,
   contrasenya `sobretaula-dev`. Amics = Oriol, Piti, Mario, Joel. Parella =
   Oriol, Laia. Oriol és a `allowed_emails`. «Mar i Cel» només el coneix Parella
-  (prova de privadesa del catàleg). Invitació local vàlida: `/unir/AMICS23456`.
+  (prova de privadesa del catàleg). «Per provar»: Amics té 3 pendents i «Ramen
+  Ya» ja visitat; Parella, «La Barraca». Invitació local vàlida: `/unir/AMICS23456`.
 - Ports locals **553xx** (API 55321, BD 55322, Studio 55323, Mailpit 55324):
   els 543xx per defecte els fa servir un altre projecte (My Shop Diary) i així
   poden córrer alhora.
@@ -311,8 +327,8 @@ npm run dev
 
 - Producció: projecte `zxuzbtoikksyreqgqkzo` (Supabase, **eu-west-1 Irlanda**),
   funcions de Vercel a `dub1`. Migracions 1–3 aplicades el 2026-11-23; la 4
-  (`delete_account`) el 2026-11-26. La 5 (`delete_visits`) està pendent de
-  `db push --remote` **abans** de desplegar el codi d'esborrar del rànquing.
+  (`delete_account`) el 2026-11-26; la 5 (`delete_visits`) el 2026-11-28; la 6
+  (`wishlist`) el 2026-12-31.
 - Amb un agent, `db push --remote` s'atura demanant confirmació
   (`HostedMutationConsentRequiredError`): cal `--yes`, i només quan l'Oriol
   ho ha demanat en aquell missatge.
@@ -360,6 +376,12 @@ npm run dev
 | 2026-11-28 | Esborrar una visita tancada mantenint premuda la fila del rànquing (també clic dret); full de confirmació, no `confirm()` | Visites de prova que no es podien treure; a taula, una mà | Botó a cada fila; només des del detall |
 | 2026-11-28 | Qui esborra una visita tancada: l'amfitrió o un admin, com qui la fa avançar | Mateixa regla que la resta de la sala | Només admins |
 | 2026-11-28 | El restaurant sense cap visita s'esborra del catàleg (trigger, també els orfes d'abans) | Ningú no el veia, i `create_visit` el reaprofitaria amb la cuina i l'adreça velles | Deixar-lo |
+| 2026-12-31 | «Per provar»: llista de restaurants per grup, 5a pestanya | Decidir on anar i recordar qui ho va recomanar | Secció a Inici; enllaç dins de Grup |
+| 2026-12-31 | Una fila per persona («jo també»), ordenat per quanta gent hi vol anar | Ajuda a decidir «on anem dissabte?» | Només qui l'afegeix |
+| 2026-12-31 | «Visitat» es calcula (visita tancada posterior a la fila), no es guarda | Esborrar una visita el torna a deixar pendent sol; cap trigger que desquadri | Columna `visited_at` actualitzada per trigger |
+| 2026-12-31 | Restaurant de la llista al catàleg únic (visible pel grup que el té a la llista) | La sala apunta al mateix restaurant i es pot marcar sol | Taula de llista amb nom i població propis |
+| 2026-12-31 | Qui surt del grup s'emporta les seves recomanacions (FK a `group_members`) | La llista és intenció de qui hi és; no cal ampliar qui veu el perfil d'un exmembre | Conservar-les com els vots |
+| 2026-12-31 | Ubicació: adreça + botó a Google Maps (enllaç de cerca) | Sense clau d'API ni cost; el que es guarda ja ho teníem | Enganxar un enllaç de Maps |
 | 2026-11-26 | Confirmació d'esborrar el compte escrivint «esborrar» | És irreversible i el botó és a prop de «Tanca la sessió» | Només `confirm()` |
 | 2026-11-26 | Sense connexió: `experimental.useOffline` + service worker que NOMÉS serveix `offline.html` | Res de memòria cau de dades: una sala vella a la memòria cau enganyaria | Cache de pàgines (PWA «offline-first») |
 | 2026-11-23 | Els vots sobreviuen a sortir del grup / esborrar el compte | La història del grup no ha de canviar | Esborrar en cascada |

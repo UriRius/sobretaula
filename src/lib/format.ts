@@ -30,6 +30,13 @@ export function formatEuros(value: number): string {
   return euros.format(value)
 }
 
+const names = new Intl.ListFormat(LOCALE, { type: 'conjunction' })
+
+/** «Piti» · «Piti i Mario» · «Piti, Mario i Joel» */
+export function formatNames(list: readonly string[]): string {
+  return names.format(list)
+}
+
 function parseDay(day: string): Date {
   const [y, m, d] = day.split('-').map(Number)
   // Migdia UTC: cap zona horària el pot moure de dia.

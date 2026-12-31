@@ -356,7 +356,7 @@ describe('rols i pertinença', () => {
 // ---------------------------------------------------------------------------
 describe('usuari sense invitació', () => {
   it('no veu res i no pot crear grups', async () => {
-    for (const table of ['groups', 'group_members', 'visits', 'votes', 'comments', 'restaurants'] as const) {
+    for (const table of ['groups', 'group_members', 'visits', 'votes', 'comments', 'restaurants', 'wishlist'] as const) {
       const { data } = await asOutsider.from(table).select('*', { head: false }).limit(1)
       expect(data ?? [], table).toHaveLength(0)
     }
@@ -416,7 +416,7 @@ describe('anon', () => {
   it('no veu res de cap taula ni vista', async () => {
     const tables = [
       'profiles', 'groups', 'group_members', 'group_invites', 'restaurants', 'group_restaurant_notes',
-      'visits', 'visit_participants', 'votes', 'comments', 'visit_category_stats',
+      'visits', 'visit_participants', 'votes', 'comments', 'visit_category_stats', 'wishlist',
     ] as const
     for (const table of tables) {
       const { data } = await anon.from(table as 'votes').select('*').limit(1)
@@ -427,7 +427,9 @@ describe('anon', () => {
   it('no pot cridar cap RPC', async () => {
     const preview = await anon.rpc('invite_preview', { p_code: parellaInviteCode })
     const create = await anon.rpc('create_group', { p_name: 'x', p_emoji: 'x', p_color: 'blau' })
+    const wish = await anon.rpc('add_to_wishlist', { p_group_id: gAmics, p_restaurant_name: 'x', p_cuisine_origin: 'it' })
     expect(preview.error).not.toBeNull()
     expect(create.error).not.toBeNull()
+    expect(wish.error).not.toBeNull()
   })
 })

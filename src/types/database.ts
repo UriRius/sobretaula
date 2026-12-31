@@ -289,6 +289,32 @@ isOneToOne: false
       referencedColumns: ["id","group_id"]
     }
                   ]
+                },"wishlist": {
+                  Row: {
+                    "created_at": string,"group_id": string,"note": string | null,"restaurant_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"group_id": string,"note"?: string | null,"restaurant_id": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"group_id"?: string,"note"?: string | null,"restaurant_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "wishlist_member_fk"
+      columns: ["group_id","user_id"]
+isOneToOne: false
+      referencedRelation: "group_members"
+      referencedColumns: ["group_id","user_id"]
+    },{
+      foreignKeyName: "wishlist_restaurant_id_fkey"
+      columns: ["restaurant_id"]
+isOneToOne: false
+      referencedRelation: "restaurants"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -311,6 +337,9 @@ isOneToOne: false
           Functions: {
             "accept_invite":
 { Args: { "p_code": string }; Returns: string
+                           },
+"add_to_wishlist":
+{ Args: { "p_address"?: string,"p_city"?: string,"p_cuisine_origin"?: string,"p_group_id": string,"p_note"?: string,"p_restaurant_id"?: string,"p_restaurant_name"?: string }; Returns: string
                            },
 "advance_visit":
 { Args: { "p_visit_id": string }; Returns: {
