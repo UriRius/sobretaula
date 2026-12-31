@@ -7,10 +7,8 @@ describe('bandera de cada origen', () => {
     expect(flagFor('es-ct')).toEqual({ kind: 'senyera' })
   })
 
-  it('resta d\'Espanya → bandera espanyola (però es guarda la regió)', () => {
-    for (const code of ['es', 'es-pv', 'es-ga', 'es-an', 'es-vc']) {
-      expect(flagFor(code)).toEqual({ kind: 'country', country: 'es' })
-    }
+  it('espanyola → bandera espanyola', () => {
+    expect(flagFor('es')).toEqual({ kind: 'country', country: 'es' })
   })
 
   it('resta del món → la del país', () => {
@@ -18,9 +16,10 @@ describe('bandera de cada origen', () => {
     expect(flagFor('jp')).toEqual({ kind: 'country', country: 'jp' })
   })
 
-  it('sense país clar → globus', () => {
+  it('sense país clar (o un codi que no és a la llista) → globus', () => {
     expect(flagFor('fusio')).toEqual({ kind: 'globe' })
     expect(flagFor('intl')).toEqual({ kind: 'globe' })
+    expect(flagFor('es-pv')).toEqual({ kind: 'globe' })
   })
 })
 
@@ -29,6 +28,10 @@ describe('llista de cuines', () => {
     const codes = CUISINES.map((c) => c.code)
     expect(new Set(codes).size).toBe(codes.length)
     for (const code of codes) expect(code).toMatch(/^([a-z]{2}(-[a-z]{2,3})?|fusio|intl)$/)
+  })
+
+  it('cap comunitat autònoma: l\'única regió és Catalunya', () => {
+    expect(CUISINES.filter((c) => c.code.includes('-')).map((c) => c.code)).toEqual(['es-ct'])
   })
 
   it('cada país té el seu SVG a flag-icons', () => {
@@ -42,7 +45,7 @@ describe('llista de cuines', () => {
 
   it('els noms són en català', () => {
     expect(cuisineName('es-ct')).toBe('Catalana')
-    expect(cuisineName('es-pv')).toBe('Basca')
+    expect(cuisineName('es')).toBe('Espanyola')
     expect(cuisineName('fusio')).toBe('Fusió')
   })
 })

@@ -8,7 +8,7 @@ import { ca } from '@/i18n/ca'
 import { searchKey } from '@/lib/parse'
 import type { Restaurant } from '@/lib/visits'
 
-const GROUPS: CuisineGroup[] = ['catalunya', 'espanya', 'mon', 'sense']
+const GROUPS: CuisineGroup[] = ['aprop', 'mon', 'sense']
 const MAX_SUGGESTIONS = 5
 
 export const inputClass =

@@ -1,37 +1,21 @@
 // Origen de la cuina: llista tancada. El codi es guarda a
 // restaurants.cuisine_origin (CHECK de format a la BD).
-//   - país ISO 3166-1 (it, jp, pe…)
-//   - regió espanyola ISO 3166-2 (es-ct, es-pv, es-ga…): es guarda la regió
-//     encara que avui només la catalana tingui bandera pròpia
+//   - país ISO 3166-1 (es, it, jp, pe…)
+//   - Catalunya: es-ct, l'única regió (té bandera pròpia, la senyera)
 //   - sense país: fusio, intl
+// Sense comunitats autònomes: només sumaven opcions i al final totes es veien
+// amb la bandera espanyola (2026-12-31).
 //
-// Regla de bandera (flagFor): catalana → senyera; resta d'Espanya → bandera
-// espanyola; resta del món → la del país; sense país → globus.
+// Regla de bandera (flagFor): catalana → senyera; país → la seva bandera;
+// sense país (o un codi que no és a la llista) → globus.
 
-export type CuisineGroup = 'catalunya' | 'espanya' | 'mon' | 'sense'
+export type CuisineGroup = 'aprop' | 'mon' | 'sense'
 
 export type Cuisine = { code: string; name: string; group: CuisineGroup }
 
 export const CUISINES: Cuisine[] = [
-  { code: 'es-ct', name: 'Catalana', group: 'catalunya' },
-
-  { code: 'es', name: 'Espanyola', group: 'espanya' },
-  { code: 'es-an', name: 'Andalusa', group: 'espanya' },
-  { code: 'es-ar', name: 'Aragonesa', group: 'espanya' },
-  { code: 'es-as', name: 'Asturiana', group: 'espanya' },
-  { code: 'es-ib', name: 'Balear', group: 'espanya' },
-  { code: 'es-pv', name: 'Basca', group: 'espanya' },
-  { code: 'es-cn', name: 'Canària', group: 'espanya' },
-  { code: 'es-cb', name: 'Càntabra', group: 'espanya' },
-  { code: 'es-cl', name: 'Castellana', group: 'espanya' },
-  { code: 'es-cm', name: 'Castellanomanxega', group: 'espanya' },
-  { code: 'es-ex', name: 'Extremenya', group: 'espanya' },
-  { code: 'es-ga', name: 'Gallega', group: 'espanya' },
-  { code: 'es-md', name: 'Madrilenya', group: 'espanya' },
-  { code: 'es-mc', name: 'Murciana', group: 'espanya' },
-  { code: 'es-nc', name: 'Navarresa', group: 'espanya' },
-  { code: 'es-ri', name: 'Riojana', group: 'espanya' },
-  { code: 'es-vc', name: 'Valenciana', group: 'espanya' },
+  { code: 'es-ct', name: 'Catalana', group: 'aprop' },
+  { code: 'es', name: 'Espanyola', group: 'aprop' },
 
   { code: 'de', name: 'Alemanya', group: 'mon' },
   { code: 'us', name: 'Americana', group: 'mon' },
@@ -87,7 +71,6 @@ export type FlagKind =
 /** La bandera que es dibuixa per a un codi d'origen. */
 export function flagFor(code: string): FlagKind {
   if (code === 'es-ct') return { kind: 'senyera' }
-  if (code === 'es' || code.startsWith('es-')) return { kind: 'country', country: 'es' }
-  if (code === 'fusio' || code === 'intl' || !/^[a-z]{2}$/.test(code)) return { kind: 'globe' }
-  return { kind: 'country', country: code }
+  if (/^[a-z]{2}$/.test(code)) return { kind: 'country', country: code }
+  return { kind: 'globe' }
 }

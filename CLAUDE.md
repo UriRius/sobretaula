@@ -319,6 +319,13 @@ npm run dev
 - Tocs de debò a l'E2E (mantenir premut): `Input.dispatchTouchEvent` per CDP.
   No fa scroll sol (`tap()` sí) i, si toques abans que React hidrati la fila,
   no passa res: `ranking.spec.ts` espera `__reactProps` a l'element.
+- **`package-lock.json` es regenera amb el npm de la CI**, no amb el de
+  Windows: el npm 11 de Windows hi deixa fora dependències opcionals de
+  Linux/wasm (`@emnapi/runtime`…) i el `npm ci` de la CI (Node 22, npm 10)
+  peta amb «Missing: X from lock file». Després de tocar dependències:
+  `MSYS_NO_PATHCONV=1 docker run --rm -v "$(pwd -W):/app" -w /app node:22-slim
+  npm install --package-lock-only --ignore-scripts`. Va fallar així del
+  2026-11-23 al 2026-12-31 sense que ningú ho veiés.
 - Si després d'un `db reset` l'autenticació respon 502 i tots els tests fallen a
   crear usuaris: és el contenidor, no el codi → `npx supabase stop && npx
   supabase start`.
@@ -382,6 +389,7 @@ npm run dev
 | 2026-12-31 | Restaurant de la llista al catàleg únic (visible pel grup que el té a la llista) | La sala apunta al mateix restaurant i es pot marcar sol | Taula de llista amb nom i població propis |
 | 2026-12-31 | Qui surt del grup s'emporta les seves recomanacions (FK a `group_members`) | La llista és intenció de qui hi és; no cal ampliar qui veu el perfil d'un exmembre | Conservar-les com els vots |
 | 2026-12-31 | Ubicació: adreça + botó a Google Maps (enllaç de cerca) | Sense clau d'API ni cost; el que es guarda ja ho teníem | Enganxar un enllaç de Maps |
+| 2026-12-31 | Cuines: només Catalana i Espanyola (sense comunitats autònomes) | Només sumaven opcions; al final es veia la bandera espanyola | Una cuina per comunitat |
 | 2026-11-26 | Confirmació d'esborrar el compte escrivint «esborrar» | És irreversible i el botó és a prop de «Tanca la sessió» | Només `confirm()` |
 | 2026-11-26 | Sense connexió: `experimental.useOffline` + service worker que NOMÉS serveix `offline.html` | Res de memòria cau de dades: una sala vella a la memòria cau enganyaria | Cache de pàgines (PWA «offline-first») |
 | 2026-11-23 | Els vots sobreviuen a sortir del grup / esborrar el compte | La història del grup no ha de canviar | Esborrar en cascada |

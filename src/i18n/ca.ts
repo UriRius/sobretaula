@@ -130,8 +130,7 @@ export const ca = {
     cuisineLabel: 'Origen de la cuina',
     cuisinePlaceholder: 'Tria l\'origen…',
     cuisineGroups: {
-      catalunya: 'Catalunya',
-      espanya: 'Resta d\'Espanya',
+      aprop: 'Catalunya i Espanya',
       mon: 'Món',
       sense: 'Sense país',
     },
