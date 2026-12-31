@@ -61,6 +61,13 @@ guia a `node_modules/next/dist/docs/`. Trampes ja trobades:
   l'efecte es torna a muntar (StrictMode, Activity) abans que l'anterior
   s'hagi tancat, rep el canal que s'està tancant i la sala es queda sorda.
   `Room.tsx` espera que l'anterior acabi de tancar (`closingChannels`).
+- Realtime acabat d'engegar (en local, després d'un `db reset` o de
+  reiniciar-ne el contenidor) diu `SUBSCRIBED` abans que li arribin els canvis
+  de la BD: l'INSERT de qui entra a la sala es perd i la llista es quedava
+  curta fins a tornar a la pantalla. Per això cada `sync` de presència torna a
+  llegir els participants (`Room.tsx`). Per reproduir-ho: `docker restart
+  supabase_realtime_sobretaula` i `npm run test:e2e` (sense l'arranjament,
+  falla sempre a «Piti visible»). (2026-12-31)
 - `notFound()` dins d'un `<Suspense>` respon **200** (amb streaming, la
   capçalera ja ha sortit) i pinta la pàgina «no trobat». Als tests, mira el
   text, no el codi HTTP.

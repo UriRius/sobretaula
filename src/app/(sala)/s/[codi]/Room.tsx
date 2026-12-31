@@ -183,7 +183,14 @@ export function Room({ initial }: { initial: RoomInitial }) {
           handlers.current.applyState(payload as { status: VisitStatus; revealStep: number })
         })
         .on('broadcast', { event: 'cancel' }, () => setCancelled(true))
-        .on('presence', { event: 'sync' }, () => setOnline(Object.keys(ch.presenceState())))
+        .on('presence', { event: 'sync' }, () => {
+          setOnline(Object.keys(ch.presenceState()))
+          // Algú arriba o se'n va: tornem a llegir qui hi ha a la taula. Si el
+          // canvi de visit_participants s'ha perdut (Realtime acabat d'engegar
+          // diu SUBSCRIBED abans que els canvis de la BD li arribin), sense
+          // això la llista es quedaria curta fins a tornar a la pantalla.
+          void handlers.current.loadParticipants()
+        })
         .subscribe((status) => {
           if (status === 'SUBSCRIBED') {
             setConnected(true)
